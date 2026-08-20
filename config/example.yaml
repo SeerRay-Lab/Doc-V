@@ -1,0 +1,84 @@
+dataset:
+  name: mmlongbench-doc
+
+  data:
+    # Raw annotation file containing questions, answers, and document IDs
+    annotation_file: /vlm-ssd/zhengyuanlei/vlm/baseline/MMLongBench-Doc/eva/MMLongBench-Doc/data/samples.json
+
+    # Root directory of original documents (e.g., PDFs)
+    document_root: /mnt/vlm-ks3/zhengyuanlei/dataset/MMLongBench-Doc/documents
+
+    # Output file for normalized samples with a unified schema
+    # Expected fields include:
+    # { q_id, question, doc_id, answers, evidence_pages }
+    normalized_file: /vlm-ssd/zhengyuanlei/vlm/code/data/mmlongbench-doc/mmlongbench-doc.json
+
+
+  images:
+    # Image format (e.g., jpg, png)
+    image_type: jpg
+
+    # Directory of original high-resolution page images
+    image_root: /mnt/vlm-ks3/zhengyuanlei/dataset/MMLongBench-Doc/test/images
+
+    # DPI (dots per inch) of the original page images
+    dpi: 144
+
+    # Directory of resized page images used for efficient processing
+    resized_image_root: /mnt/vlm-ks3/zhengyuanlei/dataset/MMLongBench-Doc/test/images_1024
+
+    # Target size for resized page images.
+    # A value of 1024 means the maximum number of visual tokens after resizing
+    # is capped at 1024 × 28 × 28 pixels, where 28×28 is the standard patch size
+    # used in Qwen-series vision-language models.
+    resized_image_size: 1024
+    
+
+  thumbnails:
+    # Directory for storing global thumbnails or page-grid images
+    thumbnail_root: /mnt/vlm-ks3/zhengyuanlei/dataset/MMLongBench-Doc/test/thumbnails
+
+    # Size (in pixels) of each page thumbnail (square)
+    page_size: 256
+
+    # Width (in pixels) of the border between adjacent page thumbnails
+    border: 3
+
+    # Outer margin (in pixels) around the thumbnail grid
+    margin: 10
+
+    # Maximum number of pages considered when constructing thumbnails
+    # Pages beyond this limit may be truncated or sampled
+    max_pages: 108
+
+    # Maximum grid dimension (e.g., 6 means up to a 6×6 page grid)
+    max_grid_dim: 6
+
+
+  retrieval:
+    # Embedding model used for image and/or text representations
+    model: vidore/colqwen2.5-v0.2
+
+    # Directory for storing image embeddings
+    image_embedding_dir: /mnt/vlm-ks3/zhengyuanlei/dataset/MMLongBench-Doc/test/embeddings_colqwen
+
+    # Directory for storing text embeddings (optional; used for OCR or query embeddings)
+    # Set to null if text embeddings are not required
+    text_embedding_dir: 
+
+    # Output file for retrieval results
+    output_file: /vlm-ssd/zhengyuanlei/vlm/code/data/mmlongbench-doc/retrieval_results.jsonl
+
+
+  generation:
+    # Baseline model for generating answers
+    baseline_model: Qwen/Qwen2.5-VL-7B-Instruct
+    
+    # Agent model for generating answers
+    agent_model: Qwen/Qwen2.5-VL-7B-Instruct
+
+    results_dir: /vlm-ssd/zhengyuanlei/vlm/code/results
+
+
+
+
