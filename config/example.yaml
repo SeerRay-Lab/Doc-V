@@ -3,15 +3,15 @@ dataset:
 
   data:
     # Raw annotation file containing questions, answers, and document IDs
-    annotation_file: /vlm-ssd/zhengyuanlei/vlm/baseline/MMLongBench-Doc/eva/MMLongBench-Doc/data/samples.json
+    annotation_file: MMLongBench-Doc/data/raw/mmlongbench-doc.json
 
     # Root directory of original documents (e.g., PDFs)
-    document_root: /mnt/vlm-ks3/zhengyuanlei/dataset/MMLongBench-Doc/documents
+    document_root: MMLongBench-Doc/documents
 
     # Output file for normalized samples with a unified schema
     # Expected fields include:
     # { q_id, question, doc_id, answers, evidence_pages }
-    normalized_file: /vlm-ssd/zhengyuanlei/vlm/code/data/mmlongbench-doc/mmlongbench-doc.json
+    normalized_file: data/mmlongbench-doc/mmlongbench-doc.json
 
 
   images:
@@ -19,13 +19,13 @@ dataset:
     image_type: jpg
 
     # Directory of original high-resolution page images
-    image_root: /mnt/vlm-ks3/zhengyuanlei/dataset/MMLongBench-Doc/test/images
+    image_root: MMLongBench-Doc/test/images
 
     # DPI (dots per inch) of the original page images
     dpi: 144
 
     # Directory of resized page images used for efficient processing
-    resized_image_root: /mnt/vlm-ks3/zhengyuanlei/dataset/MMLongBench-Doc/test/images_1024
+    resized_image_root: MMLongBench-Doc/test/images_1024
 
     # Target size for resized page images.
     # A value of 1024 means the maximum number of visual tokens after resizing
@@ -36,7 +36,7 @@ dataset:
 
   thumbnails:
     # Directory for storing global thumbnails or page-grid images
-    thumbnail_root: /mnt/vlm-ks3/zhengyuanlei/dataset/MMLongBench-Doc/test/thumbnails
+    thumbnail_root: MMLongBench-Doc/test/thumbnails
 
     # Size (in pixels) of each page thumbnail (square)
     page_size: 256
@@ -60,14 +60,14 @@ dataset:
     model: vidore/colqwen2.5-v0.2
 
     # Directory for storing image embeddings
-    image_embedding_dir: /mnt/vlm-ks3/zhengyuanlei/dataset/MMLongBench-Doc/test/embeddings_colqwen
+    image_embedding_dir: MMLongBench-Doc/test/embeddings_colqwen
 
     # Directory for storing text embeddings (optional; used for OCR or query embeddings)
     # Set to null if text embeddings are not required
     text_embedding_dir: 
 
     # Output file for retrieval results
-    output_file: /vlm-ssd/zhengyuanlei/vlm/code/data/mmlongbench-doc/retrieval_results.jsonl
+    output_file: MMLongBench-Doc/data/retrieval_results.jsonl
 
 
   generation:
@@ -77,7 +77,7 @@ dataset:
     # Agent model for generating answers
     agent_model: Qwen/Qwen2.5-VL-7B-Instruct
 
-    results_dir: /vlm-ssd/zhengyuanlei/vlm/code/results
+    results_dir: results
 
 
 
