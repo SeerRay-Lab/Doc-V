@@ -6,7 +6,6 @@ import os
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from tqdm import tqdm
-from loguru import logger
 import argparse
 import yaml
 
@@ -83,8 +82,8 @@ def batch_process_images(yaml_file: str, num_workers: int):
     image_type = params["image_type"]
 
     images = list(input_dir.glob(f"*.{image_type}"))
-
-    logger.info(f"Found {len(images)} images in {input_dir}. Using {num_workers} threads.")
+    
+    print(f"Found {len(images)} images in {input_dir}. Using {num_workers} threads.")
 
     with ThreadPoolExecutor(max_workers=num_workers) as executor:
         futures = [executor.submit(process_and_save, img, output_dir, resized_pixels) for img in images]
@@ -105,9 +104,4 @@ def main():
 
 
 if __name__ == "__main__":
-    logger.opt(colors=True).info(
-        "<bold><cyan>"
-        "   🚀  STARTING  IMAGE  RESIZING"
-        "</cyan></bold>"
-    )
     main()

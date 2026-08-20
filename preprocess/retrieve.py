@@ -4,7 +4,6 @@ import yaml
 import json
 import os
 import argparse
-from loguru import logger
 import threading
 import torch
 from tqdm import tqdm
@@ -58,7 +57,7 @@ def worker_process_retrieval(worker_id, data_queue, result_queue, cfg, device_id
     device = f"cuda:{device_id}"
     device_obj = torch.device(device)
 
-    logger.info(f"Worker {worker_id} started on device {device}")
+    print(f"Worker {worker_id} started on device {device}")
 
     retriever = build_retriever(cfg['dataset']['retrieval']['model'], device)
     embedding_output_path = Path(cfg['dataset']['retrieval']['image_embedding_dir'])
@@ -78,7 +77,7 @@ def worker_process_retrieval(worker_id, data_queue, result_queue, cfg, device_id
             embedding_file = doc_dir / "embedding.pt"
             metadata_file = doc_dir / "metadata.json"
             if not embedding_file.exists() or not metadata_file.exists():
-                logger.error(f"Embedding file or metadata file not found for doc_id: {doc_id}")
+                print(f"Embedding file or metadata file not found for doc_id: {doc_id}")
                 continue
 
             start_time = time.time()
@@ -103,7 +102,7 @@ def worker_process_retrieval(worker_id, data_queue, result_queue, cfg, device_id
 
             torch.cuda.empty_cache()
         except Exception as e:
-            logger.error(f"Worker {worker_id} error processing sample: {e}")
+            print(f"Worker {worker_id} error processing sample: {e}")
             continue
 
 
@@ -120,7 +119,7 @@ def process_retrieval(args):
         data = json.load(f)
 
     if not data:
-        logger.error("No data found in the specified file.")
+        print("No data found in the specified file.")
         return
 
     samples = []
@@ -137,17 +136,17 @@ def process_retrieval(args):
 
         samples.append(sample)
 
-    logger.info(f"Total samples: {total_samples}, Skipped samples: {skipped_samples}, Samples to process: {len(samples)}")
+    print(f"Total samples: {total_samples}, Skipped samples: {skipped_samples}, Samples to process: {len(samples)}")
 
     if not samples:
-        logger.warning("All samples already processed. No new samples to process.")
+        print("All samples already processed. No new samples to process.")
         return
 
     num_workers = args.num_workers
     num_gpus = torch.cuda.device_count()
 
     if num_gpus == 0:
-        logger.error("No GPUs found. Exiting.")
+        print("No GPUs found. Exiting.")
         return
 
     data_queue = mp.Queue()
@@ -184,7 +183,7 @@ def process_retrieval(args):
     result_queue.put(None)
     save_thread.join()
 
-    logger.info(f"Processing completed. Results saved to {output_file}")
+    print(f"Processing completed. Results saved to {output_file}")
 
 
 def main():
@@ -201,10 +200,4 @@ def main():
     process_retrieval(args)
 
 if __name__ == "__main__":
-    logger.opt(colors=True).info(
-        "<bold><cyan>"
-        "   🚀  STARTING  RETRIEVAL  PROCESS"
-        "</cyan></bold>"
-    )
-
     main()

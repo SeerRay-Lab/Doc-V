@@ -23,6 +23,22 @@ Output format (STRICTLY FOLLOW THIS FORMAT):
 Question: {QUESTION}
 """
 
-agent_prompt = """
+agent_prompt = """You are answering a multimodal document question.
 
-"""
+You are given:
+- A user question
+- A document thumbnail
+- (Later turns) Pages returned by tools
+
+Available tools:
+- <page_retrieval>: retrieve relevant page indices
+- <fetch_page>: fetch specific page images (max 6 pages per call)
+
+Task:
+Use multi-turn reasoning with tool calls to find evidence pages and answer the question.
+
+Follow the required output format and reasoning workflow.
+Answer only when sufficient evidence is gathered.
+
+Question:
+{question}"""

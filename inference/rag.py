@@ -44,7 +44,7 @@ def load_existing_results(result_file):
 def load_retrieved_data(retrieval_file):
     """Load retrieved data"""
     if not os.path.exists(retrieval_file):
-        logger.error(f"Retrieval file not found: {retrieval_file}")
+        print(f"Retrieval file not found: {retrieval_file}")
         raise FileNotFoundError(f"Retrieval file not found: {retrieval_file}")
 
     retrieved_data_dict = {}
@@ -83,7 +83,7 @@ def process_sample(sample, processed_q_ids, cfg, retrieval_data_dict, k):
         return None, "skipped"
     
     if q_id not in retrieval_data_dict:
-        logger.error(f"Question ID {q_id} not found in retrieved data.")
+        print(f"Question ID {q_id} not found in retrieved data.")
         return None, "error"
     
     images = get_retrieval_image(
@@ -97,7 +97,7 @@ def process_sample(sample, processed_q_ids, cfg, retrieval_data_dict, k):
     if images:
         return (images, sample), "success"
     else:
-        logger.error(f"No images found for question ID {q_id}.")
+        print(f"No images found for question ID {q_id}.")
         return None, "error"
 
 
@@ -136,7 +136,7 @@ def process_samples_multithreaded(data, processed_q_ids, cfg, k):
                     'error': error_samples
                 })
 
-    logger.info(f"Total samples: {total_samples}, Skipped: {skipped_samples}, Error: {error_samples}, To process: {len(samples)}")
+    print(f"Total samples: {total_samples}, Skipped: {skipped_samples}, Error: {error_samples}, To process: {len(samples)}")
 
     return samples
 
@@ -170,7 +170,7 @@ def worker_process_inference(worker_id, data_queue, result_queue, cfg, args, dev
     torch.cuda.set_device(device_id)
     device = f"cuda:{device_id}"
 
-    logger.info(f"Worker {worker_id} started on device {device}")
+    print(f"Worker {worker_id} started on device {device}")
 
     model = build_generator(
         model_name_or_path=cfg['dataset']['generation']['baseline_model'],
@@ -220,7 +220,7 @@ def worker_process_inference(worker_id, data_queue, result_queue, cfg, args, dev
 
 
         except Exception as e:
-            logger.error(f"Error in worker {worker_id}: {e}")
+            print(f"Error in worker {worker_id}: {e}")
             continue
 
 
@@ -246,23 +246,23 @@ def process_rag_inference(args):
                 data = json.load(f)
 
         if not data:
-            logger.error(f"No data found in the {data_file}.")
+            print(f"No data found in the {data_file}.")
             return
         
         samples = process_samples_multithreaded(data, processed_q_ids, cfg, k)
 
         if not samples:
-            logger.warning(f"No samples to process.")
+            print(f"No samples to process.")
             return
         
         num_workers = args.num_workers
         num_gpus = torch.cuda.device_count()
 
         if num_gpus == 0:
-            logger.error("No CUDA devices available.")
+            print("No CUDA devices available.")
             return
         
-        logger.info(f"Using {num_workers} workers and {num_gpus} GPUs.")
+        print(f"Using {num_workers} workers and {num_gpus} GPUs.")
         
         data_queue = mp.Queue()
         result_queue = mp.Queue()
@@ -297,7 +297,7 @@ def process_rag_inference(args):
         result_queue.put(None)
         save_thread.join()
 
-        logger.info(f"Processing completed. Results saved to {result_file}")
+        print(f"Processing completed. Results saved to {result_file}")
     
 
 def main():
@@ -319,9 +319,4 @@ def main():
     process_rag_inference(args)
 
 if __name__ == "__main__":
-    logger.opt(colors=True).info(
-        "<bold><cyan>"
-        "   🚀  STARTING  RAG  BASELINE  INFERENCE"
-        "</cyan></bold>"
-    )
     main()

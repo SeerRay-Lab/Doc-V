@@ -1,3 +1,10 @@
+import json
+import re
+import torch
+from pathlib import Path
+import numpy as np
+from transformers.utils.import_utils import is_flash_attn_2_available
+from colpali_engine.models import ColQwen2_5, ColQwen2_5_Processor
 
 class Doc_Tool:
     def __init__(self, device, image_dir, embedding_dir):
@@ -71,19 +78,19 @@ class Doc_Tool:
         tool_returned_str = "[Image Retrieval Results]\n"
 
         model = self.model.eval()
-        process = self.processor
+        processor = self.processor
 
         query = [text_query]
 
         if isinstance(retrieved_indices, np.ndarray):
             retrieved_indices = retrieved_indices.tolist()
 
-        embedding_file = Path(self.embedding_dir) / doc_id / "embeddings.pt"
+        embedding_file = Path(self.embedding_dir) / doc_id / "embedding.pt"
 
         if not embedding_file.exists():
             raise FileNotFoundError(f"Embedding file not found: {embedding_file}")
         
-        image_embeddings = torch.load(embeddings_file, map_location="cpu").to(model.device)
+        image_embeddings = torch.load(embedding_file, map_location="cpu").to(model.device)
         batch_query = processor.process_queries(query).to(model.device)
 
         with torch.no_grad():
@@ -95,7 +102,6 @@ class Doc_Tool:
 
         page_rank = (sorted_indices + 1).tolist()
         page_rank = [idx for idx in page_rank if idx not in retrieved_indices][:top_k]
-
 
         if page_rank:
             for page_index in page_rank:
@@ -109,8 +115,7 @@ class Doc_Tool:
                 tool_returned_str += f"Page Index: {page_index}\n"
 
         else:
-            tool_returned_str += f"All pages have been retrieved."
-
+            tool_returned_str += f"All pages have been retrieved. Now you need to provide the answer based on the question."
 
         tool_stat = {
             "success": True,

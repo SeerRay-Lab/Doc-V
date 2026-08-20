@@ -62,24 +62,24 @@ class Qwen2_5_VL_Generator:
 
 def build_generator(
     model_name_or_path: str,
+    model_type: str,
     device: str = "cuda:0",
     max_pixels: int = 1024 * 28 * 28,
     **kwargs
 ) -> Generator:
-    name = model_name_or_path.lower()
+    model_type = model_type.lower()
 
-    for key, generator_cls in GENERATOR_REGISTRY.items():
-        if key in name:
-            return generator_cls(
-                model_name_or_path=model_name_or_path,
-                device=device,
-                max_pixels=max_pixels,
-                **kwargs
-            )
+    if model_type not in GENERATOR_REGISTRY:
+        raise ValueError(
+            f"Unknown generator type: {model_type}. "
+            f"Available generators: {list(GENERATOR_REGISTRY.keys())}"
+        )
 
-    raise ValueError(
-        f"Unknown retriever type for model_name_or_path: {model_name_or_path}. "
-        f"Available retrievers: {list(GENERATOR_REGISTRY.keys())}"
+    return GENERATOR_REGISTRY[model_type](
+        model_name_or_path=model_name_or_path,
+        device=device,
+        max_pixels=max_pixels,
+        **kwargs
     )
 
 

@@ -4,7 +4,6 @@ from PIL import Image, ImageFile, ImageFont, ImageOps, ImageDraw
 import math
 import yaml
 import json
-from loguru import logger
 from tqdm import tqdm
 import queue
 import threading
@@ -141,7 +140,7 @@ def worker_thread(data_queue, cfg, progress_counter, lock, pbar):
         image_files = list(image_root_path.glob(image_pattern))
 
         if not image_files:
-            logger.warning(f"No image files found for doc_id: {doc_id}. The thumbnail will not be generated.")
+            print(f"No image files found for doc_id: {doc_id}. The thumbnail will not be generated.")
 
         def extract_page_number(filepath):
             filename = filepath.stem
@@ -191,7 +190,7 @@ def process_thumbnails(args):
 
 
     if not data:
-        logger.error(f"No data found in {data_path}")
+        print(f"No data found in {data_path}")
         return
 
     samples = set()
@@ -210,10 +209,10 @@ def process_thumbnails(args):
 
         samples.add((doc_id, thumbnail_output_path))
 
-    logger.info(f"Total samples: {total_samples}, Total unique document: {len(unique_doc_ids)}, Skipped document: {skipped_samples}, Documents to process: {len(samples)}")
+    print(f"Total samples: {total_samples}, Total unique document: {len(unique_doc_ids)}, Skipped document: {skipped_samples}, Documents to process: {len(samples)}")
 
     if not samples:
-        logger.warning("All samples already processed. No new samples to process.")
+        print("All samples already processed. No new samples to process.")
         return
 
     data_queue = queue.Queue()
@@ -237,7 +236,7 @@ def process_thumbnails(args):
         for t in threads:
             t.join()
 
-    logger.info("Thumbnail processing completed.")
+    print("Thumbnail processing completed.")
 
 def main():
     parser = argparse.ArgumentParser(description="Generate thumbnails for documents.")
@@ -248,11 +247,6 @@ def main():
     process_thumbnails(args)
 
 if __name__ == "__main__":
-    logger.opt(colors=True).info(
-        "<bold><cyan>"
-        "   🚀  STARTING  THUMBNAIL  GENERATION"
-        "</cyan></bold>"
-    )
     main()
 
 

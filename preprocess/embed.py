@@ -1,5 +1,4 @@
 import argparse
-from loguru import logger
 from pathlib import Path
 import yaml
 import json
@@ -37,7 +36,7 @@ def worker_process(
     torch.cuda.set_device(device_id)
     device = f"cuda:{device_id}"
 
-    logger.info(f"Worker {worker_id} starting on device {device}")
+    print(f"Worker {worker_id} starting on device {device}")
 
     retriever = build_retriever(cfg['dataset']['retrieval']['model'], device)
 
@@ -64,7 +63,7 @@ def worker_process(
         sorted_images = sorted(image_files, key=extract_page_number)
 
         all_images = [load_image(img) for img in sorted_images]
-        logger.info(f"Processing {doc_id} with {len(all_images)} images")
+        print(f"Processing {doc_id} with {len(all_images)} images")
 
         start_time = time.time()
         batch_size = args.batch_size
@@ -74,7 +73,7 @@ def worker_process(
         torch.save(image_embeddings, doc_output_dir / "embedding.pt")
         end_time = time.time()
         latency = round(end_time - start_time, 2)
-        logger.info(f"Processed {doc_id} in {latency} seconds")
+        print(f"Processed {doc_id} in {latency} seconds")
 
         metadata = {
             "doc_id": doc_id,
@@ -108,7 +107,7 @@ def embed_dataset(args):
             data = json.load(f)
 
     if not data:
-        logger.error("No data found in the specified file.")
+        print("No data found in the specified file.")
         return
 
     samples = set()
@@ -127,20 +126,20 @@ def embed_dataset(args):
 
         samples.add((doc_id, embedding_output_path))
 
-    logger.info(f"Total samples: {total_samples}, Total unique document: {len(unique_doc_ids)}, Skipped document: {skipped_samples}, Documents to process: {len(samples)}")
+    print(f"Total samples: {total_samples}, Total unique document: {len(unique_doc_ids)}, Skipped document: {skipped_samples}, Documents to process: {len(samples)}")
 
     if not samples:
-        logger.warning("All samples already processed. No new samples to process.")
+        print("All samples already processed. No new samples to process.")
         return
     
     num_workers = args.num_workers
     num_gpus = torch.cuda.device_count()
 
     if num_gpus == 0:
-        logger.warning("No GPUs found.")
+        print("No GPUs found.")
         return
     
-    logger.info(f"Using {num_workers} workers across {num_gpus} GPUs.")
+    print(f"Using {num_workers} workers across {num_gpus} GPUs.")
 
     # Create queues
     data_queue = mp.Queue()
@@ -186,7 +185,7 @@ def embed_dataset(args):
     for p in processes:
         p.join()
 
-    logger.info(f"Embedding completed.")
+    print(f"Embedding completed.")
 
 
 def main():
@@ -198,7 +197,7 @@ def main():
 
     args = parser.parse_args()
 
-    logger.info(f"Embedding images using {args.devices} with {args.num_workers} workers.")
+    print(f"Embedding images using {args.devices} with {args.num_workers} workers.")
 
     if mp.get_start_method(allow_none=True) is None:
         mp.set_start_method('spawn')
@@ -207,10 +206,5 @@ def main():
 
 
 if __name__ == '__main__':
-    logger.opt(colors=True).info(
-        "<bold><cyan>"
-        "   🚀  STARTING  IMAGE  EMBEDDING  PROCESS"
-        "</cyan></bold>"
-    )
     main()
 

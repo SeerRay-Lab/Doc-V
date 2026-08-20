@@ -3,7 +3,6 @@ from pdf2image import convert_from_path
 from pathlib import Path
 from concurrent.futures import ProcessPoolExecutor, as_completed
 from PIL import Image
-from loguru import logger
 from tqdm import tqdm
 import yaml
 import argparse
@@ -32,29 +31,30 @@ def load_dataset_config(yaml_file: str):
 
 def extract_images(yaml_file: str):
     """Extract images from PDFs."""
-    params = load_dataset_config(yaml_file)
+    with open(yaml_file, 'r') as f:
+        cfg = yaml.safe_load(f)
 
-    pdf_dir = params["pdf_dir"]
-    image_dir = params["image_dir"]
-    dpi_resolution = params["dpi_resolution"]
-    save_type = params["save_type"]
+    pdf_dir = cfg['dataset']['data']['document_root']
+    image_dir = cfg['dataset']['images']['image_root']
+    dpi_resolution = cfg['dataset']['images']['dpi']
+    image_type = cfg['dataset']['images']['image_type']
 
     pdf_files = list(Path(pdf_dir).glob("*.pdf"))
     if not pdf_files:
-        logger.warning(f"No PDFs found in {pdf_dir} for image extraction.")
+        print(f"No PDFs found in {pdf_dir} for image extraction.")
         return
 
-    logger.info(f"Starting image extraction from {len(pdf_files)} PDFs in {pdf_dir}.")
+    print(f"Starting image extraction from {len(pdf_files)} PDFs in {pdf_dir}.")
 
     for pdf_path in tqdm(pdf_files, desc="Extracting images", unit="PDF"):
         get_images_from_pdf(
             pdf_path,
             save_dir=image_dir,
             dpi_resolution=dpi_resolution,
-            save_type=save_type
+            save_type=image_type
         )
 
-    logger.info(f"Images extracted from {pdf_dir} and saved to {image_dir}")
+    print(f"Images extracted from {pdf_dir} and saved to {image_dir}")
 
 
 def process_single_pdf(args):
@@ -73,25 +73,27 @@ def process_single_pdf(args):
 
 def extract_images_parallel(yaml_file: str, num_workers: int):
     """Extract images from PDFs in parallel using multiple processes."""
-    params = load_dataset_config(yaml_file)
+    with open(yaml_file, 'r') as f:
+        cfg = yaml.safe_load(f)
 
-    pdf_dir = params["pdf_dir"]
-    image_dir = params["image_dir"]
-    dpi_resolution = params["dpi_resolution"]
-    save_type = params["save_type"]
+    pdf_dir = cfg['dataset']['data']['document_root']
+    image_dir = cfg['dataset']['images']['image_root']
+    dpi_resolution = cfg['dataset']['images']['dpi']
+    image_type = cfg['dataset']['images']['image_type']
+
 
     pdf_files = list(Path(pdf_dir).glob("*.pdf"))
     if not pdf_files:
-        logger.warning(f"No PDFs found in {pdf_dir} for image extraction.")
+        print(f"No PDFs found in {pdf_dir} for image extraction.")
         return
 
-    logger.info(
+    print(
         f"Starting PARALLEL image extraction from {len(pdf_files)} PDFs "
         f"with {num_workers} workers."
     )
 
     tasks = [
-        (str(pdf_path), image_dir, dpi_resolution, save_type)
+        (str(pdf_path), image_dir, dpi_resolution, image_type)
         for pdf_path in pdf_files
     ]
 
@@ -109,9 +111,9 @@ def extract_images_parallel(yaml_file: str, num_workers: int):
         ):
             pdf_path, success, error = future.result()
             if not success:
-                logger.error(f"[FAILED] {pdf_path}: {error}")
+                print(f"[FAILED] {pdf_path}: {error}")
 
-    logger.info("Parallel image extraction finished.")
+    print("Parallel image extraction finished.")
 
 
 
@@ -143,13 +145,13 @@ def get_images_from_pdf(
     try:
         # Convert PDF to images using pdf2image
         images = convert_from_path(pdf_path, dpi=dpi_resolution)
-        logger.info(f"PDF {pdf_path} has {len(images)} pages.")
+        print(f"PDF {pdf_path} has {len(images)} pages.")
 
         # # Skip PDF if all images already exist in the save directory
         # pattern = f"{pdf_path_obj.stem}_*.{save_type}"
         # existing_images = list(save_dir_path.glob(pattern))
         # if len(existing_images) == len(images):
-        #     logger.warning(f"Skipping PDF {pdf_path} as all images already exist in {save_dir}.")
+        #     print(f"Skipping PDF {pdf_path} as all images already exist in {save_dir}.")
         #     return
 
         for page_index, image in enumerate(images):
@@ -160,10 +162,10 @@ def get_images_from_pdf(
                 save_page_path = save_dir_path / f"{pdf_path_obj.stem}_{page_index}.{save_type}"
                 if not save_page_path.exists():
                     image.save(save_page_path)
-                    logger.info(f"Saved page {page_index} as image at {save_page_path}")
+                    print(f"Saved page {page_index} as image at {save_page_path}")
 
     except Exception as e:
-        logger.error(f"Error extracting images from PDF {pdf_path}: {e}")
+        print(f"Error extracting images from PDF {pdf_path}: {e}")
 
 
 def main():
@@ -173,7 +175,7 @@ def main():
     parser.add_argument('--num_workers', type=int, default=4)
     args = parser.parse_args()
 
-    logger.info(f"Extracting images from PDFs in {args.yaml_file} using {'parallel' if args.parallel else 'sequential'} processing.")
+    print(f"Extracting images from PDFs in {args.yaml_file} using {'parallel' if args.parallel else 'sequential'} processing.")
     if args.parallel:
         extract_images_parallel(args.yaml_file, args.num_workers)
     else:
@@ -182,9 +184,4 @@ def main():
 
 
 if __name__ == "__main__":
-    logger.opt(colors=True).info(
-        "<bold><cyan>"
-        "   🚀  STARTING  IMAGE  EXTRACTION"
-        "</cyan></bold>"
-    )
     main()
